@@ -1,182 +1,214 @@
-# BulkThreads 🧵
+# BulkThreads
 
-> **Group buying for premium clothing. Wholesale prices, together.**
+**Group buying for premium clothing. Wholesale prices, together.**
 
-BulkThreads is a modern bulk-order platform where people join campaigns to hit a minimum quantity target — unlocking wholesale pricing for everyone. Built with **Next.js 16**, **FastAPI (Python)**, and **Supabase** (PostgreSQL + Auth).
+[![Live demo](https://img.shields.io/badge/demo-clo--bulk.vercel.app-000?logo=vercel&logoColor=white)](https://clo-bulk.vercel.app)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009688?logo=fastapi&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
----
+**Live demo:** [clo-bulk.vercel.app](https://clo-bulk.vercel.app)
 
-## 📁 Project Structure
+BulkThreads is a group-buying platform for premium clothing. People join a campaign, and once the campaign hits its quantity target, everyone unlocks the wholesale price. The web app is Next.js 16. A FastAPI service exposes the same campaign and order data as a REST API. Supabase provides PostgreSQL, authentication, and image storage.
 
-```
-clo-bulk/
-├── frontend/          ← Next.js 16 app (UI, pages, components)
-│   ├── app/
-│   │   ├── page.js              ← Home page (hero + live campaigns)
-│   │   ├── layout.js            ← Root layout (auth + theme providers)
-│   │   ├── globals.css          ← Design system & dark/light mode
-│   │   ├── page.module.css
-│   │   ├── auth/                ← Sign In / Create Account / Google Auth
-│   │   ├── campaigns/           ← All campaigns listing
-│   │   ├── campaigns/create/    ← Start a new bulk order campaign
-│   │   ├── orders/              ← User's order history
-│   │   ├── profile/             ← User profile editor
-│   │   └── settings/            ← App preferences & account settings
-│   ├── components/
-│   │   ├── Navbar/              ← Global nav with auth state + theme toggle
-│   │   ├── Footer/              ← Site footer
-│   │   ├── CampaignCard/        ← Campaign listing card with product image
-│   │   ├── CampaignModal/       ← Join campaign modal (size, qty, order)
-│   │   ├── HowItWorks/          ← Animated 4-step explainer section
-│   │   └── ThemeProvider/       ← Dark / Light mode context
-│   ├── lib/
-│   │   ├── supabase.js          ← Browser Supabase client (anon key)
-│   │   └── AuthContext.js       ← JWT auth context + session management
-│   ├── public/images/           ← AI-generated product photos
-│   ├── .env.local               ← Frontend env vars (Supabase public keys)
-│   └── package.json
-│
-├── backend/           ← FastAPI REST API
-│   ├── app/
-│   ├── lib/
-│   ├── main.py              ← FastAPI entry point (port 8000)
-│   ├── seed.py              ← Database seeder script
-│   ├── schema.sql           ← ⚠️ Run this in Supabase SQL Editor first!
-│   ├── .env                 ← Backend env vars (service role key)
-│   └── requirements.txt
-│
-├── requirements.txt   ← Human-readable dependency reference
-└── README.md
-```
+Built by [Arosh Wijesinghe](https://github.com/aroshwijesinghe).
 
----
+## Key features
 
-## 🗄️ Database Setup (IMPORTANT — do this first!)
+- Browse live campaigns, search by title or description, and filter by Active, Almost Full, and Completed.
+- Join a campaign by choosing a size (XS–XXL) and quantity. Spots write an order and update the running count.
+- Start a campaign while signed in, including up to three product images (upload or URL).
+- Email/password sign-in and Google OAuth through Supabase Auth. The callback exchanges the PKCE code, then sends the user to `/campaigns`.
+- Order history, a profile editor (name, bio, phone, address), and notification preferences stored in the browser.
+- Light and dark themes, saved in `localStorage`, with a sun/moon toggle in the navbar.
+- Row Level Security so people can read every campaign, but only their own orders and profile.
+- A role-gated `/admin` route. The dashboard page is a placeholder.
 
-The database tables **must be created manually** in your Supabase SQL Editor before running the app.
+## Tech stack
 
-### Steps:
-1. Open your Supabase dashboard: https://supabase.com/dashboard/project/lafrwgoojoqijimsixsz/sql
-2. Click **New Query**
-3. Copy and paste the entire contents of [`backend/schema.sql`](./backend/schema.sql)
-4. Click **Run**
+| Layer | What the repo uses |
+| --- | --- |
+| Frontend | Next.js 16 (App Router), React 19, CSS modules, Tailwind CSS 4 |
+| Motion and icons | Framer Motion, GSAP (`GlassCard`), Lucide |
+| API | FastAPI 0.111, Uvicorn, Pydantic 2 |
+| Data and auth | Supabase: PostgreSQL, Auth (JWT), Storage (`campaign-images`) |
+| Hosting | Frontend on Vercel ([clo-bulk.vercel.app](https://clo-bulk.vercel.app)) |
 
-This creates:
-- `Campaign` table — bulk order campaigns
-- `Order` table — user orders joined to campaigns
-- `Profile` table — extends Supabase auth users
-- RLS (Row Level Security) policies
-- Auto-profile creation trigger on signup
+The browser talks to Supabase directly. Next.js rewrites `/api/*` to the FastAPI server on port 8000.
 
----
+## Product images
 
-## 🚀 How to Run
+The campaign UI falls back to these product photos when a campaign has no image URL (`frontend/public/images/`).
+
+<p>
+  <img src="frontend/public/images/tee.png" alt="Premium tee" width="140" />
+  <img src="frontend/public/images/hoodie.png" alt="Heavyweight hoodie" width="140" />
+  <img src="frontend/public/images/joggers.png" alt="Athletic joggers" width="140" />
+  <img src="frontend/public/images/oxford.png" alt="Oxford shirt" width="140" />
+  <img src="frontend/public/images/cargo.png" alt="Cargo pants" width="140" />
+  <img src="frontend/public/images/socks.png" alt="Socks" width="140" />
+</p>
+
+## Getting started
 
 ### Prerequisites
-- Node.js ≥ 18
-- npm ≥ 9
 
-### 1. Install Frontend Dependencies
+- Node.js 18 or newer, and npm 9 or newer
+- Python 3 with pip
+- A Supabase project
+
+### 1. Create the database
+
+Tables are not created by the app. In the Supabase SQL Editor, run all of [`backend/schema.sql`](backend/schema.sql).
+
+That script creates `Campaign`, `Order`, `Profile`, and `LoginHistory`, enables Row Level Security, adds a signup trigger that inserts a profile, and creates a public `campaign-images` storage bucket.
+
+### 2. Environment variables
+
+Both `.env` files are gitignored. Create them locally. Do not commit keys.
+
+`frontend/.env.local`
+
 ```bash
-# Run from: clo-bulk/frontend/
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+`backend/.env`
+
+```bash
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+FRONTEND_URL=http://localhost:3000
+```
+
+`FRONTEND_URL` is optional and defaults to `http://localhost:3000`. `PORT` defaults to `8000`.
+
+### 3. Frontend
+
+```bash
 cd frontend
 npm install
+npm run dev
 ```
 
-### 2. Install Backend Dependencies
+App: [http://localhost:3000](http://localhost:3000)
+
+From the repo root, after that install, `package.json` also exposes:
+
 ```bash
-# Run from: clo-bulk/backend/
+npm run dev     # next dev
+npm run build
+npm run start
+npm run lint
+```
+
+### 4. Backend
+
+```bash
 cd backend
 pip install -r requirements.txt
+python main.py
 ```
 
-### 3. Seed the Database (optional, adds sample campaigns)
+API: [http://localhost:8000](http://localhost:8000) (interactive docs at `/docs`).
+
+Optional sample campaigns. Run `schema.sql` first, or the seed fails.
+
 ```bash
-# Run from: clo-bulk/backend/
 cd backend
 python seed.py
 ```
-> ⚠️ Run `schema.sql` in Supabase first, or this will fail.
 
-### 4. Start the Backend Server
-```bash
-# Run from: clo-bulk/backend/
-cd backend
-python main.py
+## Project structure
+
 ```
-> Server starts at **http://localhost:8000**
-
-### 5. Start the Frontend Dev Server
-```bash
-# Run from: clo-bulk/frontend/
-cd frontend
-npm run dev
+clo-bulk/
+├── frontend/                 Next.js app
+│   ├── app/
+│   │   ├── page.js           Home: hero and live campaigns
+│   │   ├── auth/             Sign in, sign up, Google OAuth callback
+│   │   ├── campaigns/        Listing, filters, and create flow
+│   │   ├── orders/           Order history
+│   │   ├── profile/          Profile editor
+│   │   ├── settings/         Theme and notification preferences
+│   │   └── admin/            Role-gated placeholder dashboard
+│   ├── components/           Navbar, campaign card and modal, How It Works
+│   ├── lib/                  Supabase browser client and auth context
+│   └── public/images/        Product photos
+├── backend/
+│   ├── main.py               FastAPI app (port 8000)
+│   ├── app/routers/          /api/campaigns and /api/orders
+│   ├── schema.sql            Supabase schema (run this first)
+│   ├── seed.py               Sample campaigns
+│   └── requirements.txt
+├── package.json              Root scripts that call the frontend
+└── .github/workflows/        Daily Supabase keepalive ping
 ```
-> App opens at **http://localhost:3000**
 
----
+## Pages
 
-## 🔐 Authentication — How JWT Works
-
-BulkThreads uses **Supabase Auth with JWT** (JSON Web Tokens):
-
-1. **Sign Up / Sign In** → Supabase returns a signed JWT containing your user ID and email
-2. **JWT stored** automatically in `localStorage` by the Supabase JS client
-3. **All API requests** automatically include `Authorization: Bearer <jwt>` in headers
-4. **Supabase backend** verifies the JWT signature using your project's secret key
-5. **Row Level Security** uses `auth.uid()` from the verified JWT — so users can only see their own orders and profile
-6. **Auto-refresh** — Supabase silently refreshes your token before it expires. You don't need to do anything.
-
-**Google OAuth:** Clicking "Continue with Google" redirects you to Google's login, then back to `/campaigns` with a valid JWT session automatically created.
-
----
-
-## 🎨 Design System
-
-| Token | Dark Mode | Light Mode |
-|---|---|---|
-| `--accent` | Electric Violet `#7c3aed` | Same |
-| `--accent-light` | `#8b5cf6` | Same |
-| `--citrine` | Neon Citrine `#d4af37` | `#b8860b` |
-| `--bg` | `#0a0a0f` (Obsidian) | `#f8f7ff` |
-| `--text-primary` | `#f0eff8` | `#0f0e1a` |
-
-Toggle theme with the **☀️/🌙 button** in the navbar. Preference is saved to `localStorage`.
-
----
-
-## 📦 Pages
-
-| Page | Route | Auth Required |
-|---|---|---|
+| Page | Route | Auth |
+| --- | --- | --- |
 | Home | `/` | No |
-| All Campaigns | `/campaigns` | No |
-| Start Campaign | `/campaigns/create` | ✅ Yes |
-| Sign In / Register | `/auth` | No |
-| My Orders | `/orders` | ✅ Yes |
-| Profile | `/profile` | ✅ Yes |
-| Settings | `/settings` | ✅ Yes |
+| All campaigns | `/campaigns` | No |
+| Start a campaign | `/campaigns/create` | Yes |
+| Sign in / register | `/auth` | No |
+| OAuth callback | `/auth/callback` | No |
+| My orders | `/orders` | Yes |
+| Profile | `/profile` | Yes |
+| Settings | `/settings` | Yes |
+| Admin | `/admin` | Admin role |
 
----
+## API
 
-## 🛣️ API Routes (Backend — port 8000)
+FastAPI on port 8000. The same paths are available from the Next.js app under `/api/*`.
 
 | Method | Route | Description |
-|---|---|---|
-| GET | `/api/campaigns` | List all campaigns |
-| GET | `/api/campaigns/:id` | Get single campaign + orders |
+| --- | --- | --- |
+| GET | `/api/health` | Health check |
+| GET | `/api/campaigns` | List campaigns |
+| GET | `/api/campaigns/{id}` | One campaign, with its orders |
 | POST | `/api/campaigns` | Create a campaign |
-| PATCH | `/api/campaigns/:id` | Update a campaign |
-| DELETE | `/api/campaigns/:id` | Delete a campaign |
-| GET | `/api/orders` | List all orders |
+| PATCH | `/api/campaigns/{id}` | Update a campaign |
+| DELETE | `/api/campaigns/{id}` | Delete a campaign |
+| GET | `/api/orders` | List orders (includes campaign title, price, image) |
 | POST | `/api/orders` | Place an order |
-| GET | `/api/orders/:id` | Get a single order |
 
----
+## Authentication
 
-## 🔮 Upcoming Features (Next Phase)
+Supabase Auth issues a JWT on email/password sign-in and on Google OAuth.
 
-- [ ] **Stripe Payments** — Charge on campaign goal completion
-- [ ] **Admin Dashboard** — Campaign management, analytics
-- [ ] **Real-time Updates** — Supabase Realtime for live participant count
-- [ ] **Email Notifications** — Supabase Edge Functions + Resend
+1. The Supabase JS client stores the JWT and sends `Authorization: Bearer <jwt>` on later requests.
+2. Postgres Row Level Security reads `auth.uid()` from that token, so orders and profiles stay private to their owner.
+3. Campaigns are publicly readable. Creating a campaign or an order requires a signed-in user. Only the creator can update or delete a campaign.
+4. The client refreshes the token before it expires.
+5. Google sign-in returns to `/auth/callback`, which exchanges the authorization code and then opens `/campaigns`.
+6. A database trigger creates a `Profile` row on signup. The client also backfills name and avatar from Google metadata.
+
+## Theme
+
+The navbar toggle switches `data-theme` between light and dark and stores the choice as `bt-theme`.
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| `--accent` | `#7c3aed` | `#7c3aed` |
+| `--accent-light` | `#8b5cf6` | `#8b5cf6` |
+| `--citrine` | `#d4af37` | `#b8860b` |
+| `--bg` | `#0a0a0f` | `#f8f7ff` |
+| `--text-primary` | `#f0eff8` | `#0f0e1a` |
+
+## Coming next
+
+- [ ] Stripe payments, charged when a campaign reaches its goal
+- [ ] A working admin dashboard (moderation, analytics)
+- [ ] Live participant counts with Supabase Realtime
+- [ ] Email notifications
+
+## License
+
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Arosh Wijesinghe.
