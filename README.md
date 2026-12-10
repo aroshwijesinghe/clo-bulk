@@ -53,76 +53,175 @@ The campaign UI falls back to these product photos when a campaign has no image 
   <img src="frontend/public/images/socks.png" alt="Socks" width="140" />
 </p>
 
-## Getting started
+## Getting started — run locally
 
 ### Prerequisites
 
-- Node.js 18 or newer, and npm 9 or newer
-- Python 3 with pip
-- A Supabase project
+- Git
+- Node.js 22 or newer (required by the locked Supabase JS dependencies; Next.js 16 also requires Node.js 20.9 or newer) and npm
+- Python 3.11 recommended, with pip and virtual environment support
+- A Supabase project (preferably a separate development project)
 
-### 1. Create the database
-
-Tables are not created by the app. In the Supabase SQL Editor, run all of [`backend/schema.sql`](backend/schema.sql).
-
-That script creates `Campaign`, `Order`, `Profile`, and `LoginHistory`, enables Row Level Security, adds a signup trigger that inserts a profile, and creates a public `campaign-images` storage bucket.
-
-### 2. Environment variables
-
-Both `.env` files are gitignored. Create them locally. Do not commit keys.
-
-`frontend/.env.local`
+Check your installed tools:
 
 ```bash
+git --version
+node --version
+npm --version
+python --version
+```
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/aroshwijesinghe/clo-bulk.git
+cd clo-bulk
+```
+
+Open the cloned `clo-bulk` folder in your editor or terminal.
+
+### 2. Set up Supabase (first time only)
+
+Create a development project in [Supabase](https://supabase.com/). In its SQL Editor, run all of [`backend/schema.sql`](backend/schema.sql) on a fresh development database.
+
+The script creates `Campaign`, `Order`, `Profile`, and `LoginHistory`, enables Row Level Security, adds a signup trigger that inserts a profile, and creates a public `campaign-images` storage bucket.
+
+For Google sign-in, enable the Google provider in Supabase Authentication and add `http://localhost:3000/auth/callback` to the allowed redirect URLs. Keep any existing production redirect URLs if applicable.
+
+### 3. Configure environment variables (first time only)
+
+Create these two files in the indicated directories, using the URL and keys from the same Supabase project. The files are gitignored; never commit real keys.
+
+**`frontend/.env.local`**
+
+```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-`backend/.env`
+**`backend/.env`**
 
-```bash
+```dotenv
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 FRONTEND_URL=http://localhost:3000
 ```
 
-`FRONTEND_URL` is optional and defaults to `http://localhost:3000`. `PORT` defaults to `8000`.
+Replace every placeholder with your own values. The service-role key is secret and must stay on the backend; never put it in a `NEXT_PUBLIC_*` variable.
 
-### 3. Frontend
+`FRONTEND_URL` defaults to `http://localhost:3000` and `PORT` defaults to `8000`. Keep port 8000 for local development because Next.js proxies API requests to that port.
+
+### 4. Terminal 1 — install and start the FastAPI backend
+
+Run from the repository root. Keep this terminal running.
+
+**Windows (PowerShell or Command Prompt):**
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe main.py
+```
+
+**macOS / Linux:**
+
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py
+```
+
+These commands use the virtual environment directly, so activation is not required. Do not commit the `.venv` directory.
+
+### 5. Terminal 2 — install and start the Next.js frontend
+
+Open a second terminal in the repository root (not inside `backend`). These commands are the same on Windows, macOS and Linux:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-App: [http://localhost:3000](http://localhost:3000)
+`npm ci` installs dependencies using the committed lockfile. Keep both terminals running while using the website.
 
-From the repo root, after that install, `package.json` also exposes:
+### 6. Open the website
 
-```bash
-npm run dev     # next dev
-npm run build
-npm run start
-npm run lint
+| Service | Local URL |
+| --- | --- |
+| Website | [http://localhost:3000](http://localhost:3000) |
+| FastAPI backend | [http://localhost:8000](http://localhost:8000) |
+| API documentation (Swagger UI) | [http://localhost:8000/docs](http://localhost:8000/docs) |
+| API health check | [http://localhost:8000/api/health](http://localhost:8000/api/health) |
+
+The API health endpoint should return JSON with `"status": "ok"` when the backend is running. The website also connects directly to Supabase, so a valid Supabase configuration is required.
+
+### Quick restart — after the first setup
+
+From the repository root, open two terminals. You do not need to reinstall dependencies or recreate environment files each time.
+
+**Terminal 1 — backend (Windows):**
+
+```powershell
+cd backend
+.venv\Scripts\python.exe main.py
 ```
 
-### 4. Backend
+For macOS/Linux, use `.venv/bin/python main.py` after `cd backend`.
+
+**Terminal 2 — frontend (all platforms, from the repository root):**
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Stop either server with `Ctrl+C` in its terminal.
+
+### Optional — seed sample campaigns
+
+> **Warning:** `backend/seed.py` deletes all existing orders and campaigns before inserting sample campaigns. Only run it against a disposable development database, never a production database.
+
+Run the schema and install backend dependencies first. Open another terminal from the repository root.
+
+Windows:
+
+```powershell
+cd backend
+.venv\Scripts\python.exe seed.py
+```
+
+macOS/Linux:
 
 ```bash
 cd backend
-pip install -r requirements.txt
-python main.py
+.venv/bin/python seed.py
 ```
 
-API: [http://localhost:8000](http://localhost:8000) (interactive docs at `/docs`).
+### Other frontend commands
 
-Optional sample campaigns. Run `schema.sql` first, or the seed fails.
+After installing frontend dependencies, the root `package.json` provides these shortcuts:
 
 ```bash
-cd backend
-python seed.py
+npm run dev     # Start the development server
+npm run build   # Create a production build
+npm run start   # Start the production server after building
+npm run lint    # Run ESLint
 ```
+
+For a local production-style preview, stop the frontend development server, keep the backend running, and run `npm run build` followed by `npm run start` from the root.
+
+### Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| Node.js engine error | Use Node.js 22 or newer, then rerun `npm ci` inside `frontend`. |
+| Supabase URL or key missing | Verify `frontend/.env.local` and `backend/.env` exist, have the correct values, and restart the servers. |
+| API requests fail | Check that the FastAPI backend is running on port 8000 and visit `/api/health`. |
+| Port already in use | Stop the process occupying port 3000 or 8000 before restarting. |
+| Google sign-in fails | Check the Google provider configuration and the allowed local redirect URL in Supabase. |
+| No campaigns are shown | Check that the schema has been applied and the development database contains campaigns. |
 
 ## Project structure
 
